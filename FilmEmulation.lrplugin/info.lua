@@ -5,7 +5,14 @@ return {
     LrPluginName = "Film Emulation",
     LrPluginInfoUrl = "https://example.com",
 
-    VERSION = { major = 1, minor = 0, revision = 0 },
+    VERSION = { major = 1, minor = 1, revision = 1 },
+
+    LrExportMenuItems = {
+        {
+            title = "Film Emulation…",
+            file = "FilmEmulationDialog.lua",
+        },
+    },
 
     LrLibraryMenuItems = {
         {
@@ -14,7 +21,7 @@ return {
         },
     },
 
-    LrExportMenuItems = {
+    LrDevelopMenuItems = {
         {
             title = "Film Emulation…",
             file = "FilmEmulationDialog.lua",
