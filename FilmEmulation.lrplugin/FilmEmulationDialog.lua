@@ -10,6 +10,7 @@ local FilmStocks = require 'FilmStocks'
 local isApplying = false
 local lastAppliedFilm = nil
 local backupSettings = {}
+local beforeAfterState = {}
 local isWindowOpen = false
 local activeDialogProps = nil
 
@@ -129,7 +130,6 @@ local function buildDevelopSettings(stock, options)
     local blueCurve = isBW and LINEAR_CURVE or scaleToneCurve(stock.ToneCurvePV2012Blue, factor, 0)
 
     if not isBW and warmth ~= 0 then
-        -- Positive warmth shifts Blue down (yellow) and Red up (red); negative does the reverse
         redCurve  = shiftChannelCurve(redCurve, warmth * 0.45)
         blueCurve = shiftChannelCurve(blueCurve, -warmth * 0.85)
     end
@@ -266,6 +266,7 @@ local function applyFilmStock(stockName, props)
             function()
                 for _, photo in ipairs(photos) do
                     photo:applyDevelopSettings(settings, historyLabel)
+                    beforeAfterState[photo.localIdentifier] = "after"
                 end
             end,
             { timeout = 15 }
@@ -283,6 +284,87 @@ local function applyFilmStock(stockName, props)
         end
 
         updateSelectionSummary(props)
+    end)
+end
+
+local function toggleBeforeAfter(props)
+    if isApplying then return end
+
+    local catalog = LrApplication.activeCatalog()
+    local photos = catalog:getTargetPhotos()
+    if #photos == 0 then
+        props.statusText = "Select at least one photo first."
+        return
+    end
+
+    local stockName = lastAppliedFilm or props.currentFilm
+    local stock = stockName and FilmStocks[stockName]
+    local intensityVal = round(props.intensity or 100)
+    local fadeVal = round(props.fade or 0)
+    local warmthVal = round(props.warmth or 0)
+    local afterSettings = stock and buildDevelopSettings(stock, {
+        intensity  = intensityVal,
+        fade       = fadeVal,
+        warmth     = warmthVal,
+        applyGrain = props.applyGrain,
+    }) or nil
+
+    local actions = {}
+    local showBeforeCount = 0
+    local showAfterCount = 0
+
+    for _, photo in ipairs(photos) do
+        local id = photo.localIdentifier
+        local savedBefore = backupSettings[id]
+        local currentlyAfter = (beforeAfterState[id] ~= "before")
+
+        if currentlyAfter and savedBefore then
+            table.insert(actions, { photo = photo, settings = savedBefore, nextMode = "before" })
+            showBeforeCount = showBeforeCount + 1
+        elseif afterSettings then
+            if not savedBefore then
+                snapshotOriginalSettings(photo)
+            end
+            table.insert(actions, { photo = photo, settings = afterSettings, nextMode = "after" })
+            showAfterCount = showAfterCount + 1
+        end
+    end
+
+    if #actions == 0 then
+        props.statusText = "No Before/After state available for selection."
+        return
+    end
+
+    isApplying = true
+    local targetMode = (showBeforeCount >= showAfterCount) and "before" or "after"
+    local label = targetMode == "before" and "Before/After: Before" or "Before/After: After"
+    props.statusText = targetMode == "before"
+        and "Switching to Before (original snapshot)..."
+        or string.format("Switching to After (%s)...", stockName)
+
+    LrTasks.startAsyncTask(function()
+        local status = catalog:withWriteAccessDo(
+            label,
+            function()
+                for _, item in ipairs(actions) do
+                    item.photo:applyDevelopSettings(item.settings, label)
+                    beforeAfterState[item.photo.localIdentifier] = item.nextMode
+                end
+            end,
+            { timeout = 15 }
+        )
+
+        isApplying = false
+
+        if status == "executed" then
+            if targetMode == "before" then
+                props.statusText = string.format("Showing Before (%d photo(s)). Click Before/After for After.", #actions)
+            else
+                props.statusText = string.format("Showing After: %s (%d photo(s)).", stockName, #actions)
+            end
+        else
+            props.statusText = "Before/After skipped (" .. tostring(status) .. ")"
+        end
     end)
 end
 
@@ -325,6 +407,7 @@ local function revertSelectedPhotos(props)
             function()
                 for _, item in ipairs(toRestore) do
                     item.photo:applyDevelopSettings(item.settings, "Revert Film Emulation")
+                    beforeAfterState[item.photo.localIdentifier] = "before"
                 end
             end,
             { timeout = 15 }
@@ -358,8 +441,8 @@ local function createVirtualCopies(props)
         local count = copies and #copies or 0
         isApplying = false
         props.statusText = count > 0
-            and string.format("Created %d virtual copy(s).", count)
-            or "Virtual copy created."
+            and string.format("Created %d virtual copy(s). Click the photo in the filmstrip and press \\ for Before-After.", count)
+            or "Virtual copy created. Click the photo in the filmstrip and press \\ for Before-After."
         updateSelectionSummary(props)
     end)
 end
@@ -423,7 +506,7 @@ local function makeStockButton(f, stockName, props)
                 return shortName
             end,
         },
-        width = 114,
+        width = 112,
         action = function()
             applyFilmStock(stockName, props)
         end,
@@ -466,6 +549,7 @@ local function makeCategoryBox(f, category, props)
 
     return f:group_box {
         title = title,
+        fill_horizontal = 1,
         f:column(boxChildren),
     }
 end
@@ -501,13 +585,14 @@ local function showFloatingWindow()
             -- 1. Target Photo Header
             f:row {
                 spacing = 6,
+                fill_horizontal = 1,
                 f:static_text {
                     title = "Photo:",
                     font = "<system/bold>",
                 },
                 f:static_text {
                     title = LrView.bind "targetSummary",
-                    width_in_chars = 38,
+                    width = 310,
                 },
             },
         }
@@ -520,6 +605,7 @@ local function showFloatingWindow()
         -- 3. Active Preset + Prev/Next Cycling
         table.insert(rootItems, f:group_box {
             title = "Selected Preset",
+            fill_horizontal = 1,
             f:column {
                 spacing = 3,
                 f:row {
@@ -533,18 +619,18 @@ local function showFloatingWindow()
                             end,
                         },
                         font = "<system/bold>",
-                        width = 190,
+                        width = 192,
                     },
                     f:push_button {
                         title = "◀ Prev",
-                        width = 68,
+                        width = 66,
                         action = function()
                             cycleFilmStock(-1, props)
                         end,
                     },
                     f:push_button {
                         title = "Next ▶",
-                        width = 68,
+                        width = 66,
                         action = function()
                             cycleFilmStock(1, props)
                         end,
@@ -552,7 +638,7 @@ local function showFloatingWindow()
                 },
                 f:static_text {
                     title = LrView.bind "description",
-                    width = 342,
+                    width = 336,
                     height_in_lines = 1,
                 },
             },
@@ -561,6 +647,7 @@ local function showFloatingWindow()
         -- 4. Adjustments & Actions
         table.insert(rootItems, f:group_box {
             title = "Adjustments and Actions",
+            fill_horizontal = 1,
             f:column {
                 spacing = 4,
 
@@ -576,7 +663,7 @@ local function showFloatingWindow()
                         min = 0,
                         max = 150,
                         integral = true,
-                        width = 156,
+                        width = 152,
                     },
                     f:static_text {
                         title = LrView.bind {
@@ -590,7 +677,7 @@ local function showFloatingWindow()
                     },
                     f:push_button {
                         title = "Reset",
-                        width = 76,
+                        width = 72,
                         action = function()
                             props.intensity = 100
                         end,
@@ -609,7 +696,7 @@ local function showFloatingWindow()
                         min = -20,
                         max = 45,
                         integral = true,
-                        width = 156,
+                        width = 152,
                     },
                     f:static_text {
                         title = LrView.bind {
@@ -624,7 +711,7 @@ local function showFloatingWindow()
                     },
                     f:push_button {
                         title = "Reset",
-                        width = 76,
+                        width = 72,
                         action = function()
                             props.fade = 0
                         end,
@@ -643,7 +730,7 @@ local function showFloatingWindow()
                         min = -30,
                         max = 30,
                         integral = true,
-                        width = 156,
+                        width = 152,
                     },
                     f:static_text {
                         title = LrView.bind {
@@ -658,14 +745,14 @@ local function showFloatingWindow()
                     },
                     f:push_button {
                         title = "Reset",
-                        width = 76,
+                        width = 72,
                         action = function()
                             props.warmth = 0
                         end,
                     },
                 },
 
-                -- Grain & Virtual Copy / Revert / Re-Apply
+                -- Grain & Actions
                 f:row {
                     spacing = 4,
                     f:checkbox {
@@ -673,22 +760,29 @@ local function showFloatingWindow()
                         value = LrView.bind "applyGrain",
                     },
                     f:push_button {
+                        title = "Before/After",
+                        width = 78,
+                        action = function()
+                            toggleBeforeAfter(props)
+                        end,
+                    },
+                    f:push_button {
                         title = "Virtual Copy",
-                        width = 82,
+                        width = 76,
                         action = function()
                             createVirtualCopies(props)
                         end,
                     },
                     f:push_button {
                         title = "Revert",
-                        width = 58,
+                        width = 50,
                         action = function()
                             revertSelectedPhotos(props)
                         end,
                     },
                     f:push_button {
                         title = "Re-Apply",
-                        width = 66,
+                        width = 58,
                         action = function()
                             applyFilmStock(props.currentFilm, props)
                         end,
@@ -701,13 +795,13 @@ local function showFloatingWindow()
         table.insert(rootItems, f:static_text {
             title = LrView.bind "statusText",
             font = "<system/small>",
-            width = 356,
+            width = 344,
         })
 
         LrDialogs.presentFloatingDialog(_PLUGIN, {
             title = "Film Emulation",
             contents = f:column(rootItems),
-            save_frame = "FilmEmulationFloatingFrame_Compact",
+            save_frame = "FilmEmulationFloatingFrame_v3",
             onClosed = function()
                 isWindowOpen = false
                 activeDialogProps = nil
