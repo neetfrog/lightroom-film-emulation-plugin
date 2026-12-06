@@ -4,6 +4,33 @@ local FilmStocks = {}
 -- COLOR FILMS
 -------------------------------------------------
 
+FilmStocks["Kodak Portra 160"] = {
+    short = "Portra 160",
+    description = "Finest Portra grain • Delicate pastel highlights • Controlled, natural skin tones",
+    ConvertToGrayscale = false,
+    Contrast = 4,
+    Highlights = -18,
+    Shadows = 14,
+    Whites = -10,
+    Blacks = 10,
+    Saturation = -8,
+    Vibrance = 10,
+    Clarity = -5,
+    Dehaze = -4,
+    GrainAmount = 14,
+    GrainSize = 19,
+    GrainFrequency = 56,
+    ToneCurvePV2012 = {0,12, 32,29, 64,60, 128,129, 192,196, 224,229, 255,247},
+    ToneCurvePV2012Red   = {0,9,  64,61, 128,130, 192,198, 255,251},
+    ToneCurvePV2012Green = {0,10, 64,62, 128,129, 192,196, 255,250},
+    ToneCurvePV2012Blue  = {0,14, 64,56, 128,125, 192,190, 255,245},
+    ColorGradeShadowHue = 35, ColorGradeShadowSat = 11, ColorGradeShadowLum = 5,
+    ColorGradeMidtoneHue = 22, ColorGradeMidtoneSat = 7, ColorGradeMidtoneLum = 2,
+    ColorGradeHighlightHue = 40, ColorGradeHighlightSat = 6, ColorGradeHighlightLum = -3,
+    ColorGradeBlending = 56, ColorGradeGlobalHue = 16, ColorGradeGlobalSat = 3,
+    SplitToningBalance = 6,
+}
+
 FilmStocks["Kodak Portra 400"] = {
     short = "Portra 400",
     description = "Warm, soft skin tones • Gentle contrast • Pastel highlights • Very flattering for people",
@@ -24,10 +51,11 @@ FilmStocks["Kodak Portra 400"] = {
     ToneCurvePV2012Red   = {0,10, 64,62, 128,131, 192,201, 255,252},
     ToneCurvePV2012Green = {0,10, 64,62, 128,129, 192,196, 255,250},
     ToneCurvePV2012Blue  = {0,16, 64,54, 128,124, 192,188, 255,244},
-    ColorGradeShadowHue = 38, ColorGradeShadowSat = 14,
-    ColorGradeMidtoneHue = 24, ColorGradeMidtoneSat = 9,
-    ColorGradeHighlightHue = 42, ColorGradeHighlightSat = 7,
+    ColorGradeShadowHue = 38, ColorGradeShadowSat = 14, ColorGradeShadowLum = 6,
+    ColorGradeMidtoneHue = 24, ColorGradeMidtoneSat = 9, ColorGradeMidtoneLum = 3,
+    ColorGradeHighlightHue = 42, ColorGradeHighlightSat = 7, ColorGradeHighlightLum = -4,
     ColorGradeBlending = 55, ColorGradeGlobalHue = 18, ColorGradeGlobalSat = 4,
+    SplitToningBalance = 8,
 }
 
 FilmStocks["Kodak Portra 800"] = {
@@ -50,10 +78,11 @@ FilmStocks["Kodak Portra 800"] = {
     ToneCurvePV2012Red   = {0,12, 64,65, 128,134, 192,203, 255,253},
     ToneCurvePV2012Green = {0,12, 64,62, 128,128, 192,195, 255,248},
     ToneCurvePV2012Blue  = {0,18, 64,52, 128,120, 192,184, 255,240},
-    ColorGradeShadowHue = 32, ColorGradeShadowSat = 16,
-    ColorGradeMidtoneHue = 26, ColorGradeMidtoneSat = 10,
-    ColorGradeHighlightHue = 38, ColorGradeHighlightSat = 9,
+    ColorGradeShadowHue = 32, ColorGradeShadowSat = 16, ColorGradeShadowLum = 4,
+    ColorGradeMidtoneHue = 26, ColorGradeMidtoneSat = 10, ColorGradeMidtoneLum = 2,
+    ColorGradeHighlightHue = 38, ColorGradeHighlightSat = 9, ColorGradeHighlightLum = -3,
     ColorGradeBlending = 58, ColorGradeGlobalHue = 20, ColorGradeGlobalSat = 6,
+    SplitToningBalance = 5,
 }
 
 FilmStocks["Kodak Gold 200"] = {
@@ -76,10 +105,38 @@ FilmStocks["Kodak Gold 200"] = {
     ToneCurvePV2012Red   = {0,12, 64,69, 128,141, 192,206, 255,255},
     ToneCurvePV2012Green = {0,10, 64,63, 128,129, 192,196, 255,249},
     ToneCurvePV2012Blue  = {0,18, 64,48, 128,113, 192,178, 255,238},
-    ColorGradeShadowHue = 34, ColorGradeShadowSat = 18,
-    ColorGradeMidtoneHue = 32, ColorGradeMidtoneSat = 13,
-    ColorGradeHighlightHue = 46, ColorGradeHighlightSat = 12,
+    ColorGradeShadowHue = 34, ColorGradeShadowSat = 18, ColorGradeShadowLum = -2,
+    ColorGradeMidtoneHue = 32, ColorGradeMidtoneSat = 13, ColorGradeMidtoneLum = 2,
+    ColorGradeHighlightHue = 46, ColorGradeHighlightSat = 12, ColorGradeHighlightLum = 2,
     ColorGradeBlending = 60, ColorGradeGlobalHue = 30, ColorGradeGlobalSat = 5,
+    SplitToningBalance = 10,
+}
+
+FilmStocks["Kodak UltraMax 400"] = {
+    short = "UltraMax 400",
+    description = "Punchy everyday color • Cooler shadow depth • Crisp contrast • Versatile travel & street stock",
+    ConvertToGrayscale = false,
+    Contrast = 18,
+    Highlights = -12,
+    Shadows = 4,
+    Whites = 6,
+    Blacks = -12,
+    Saturation = 15,
+    Vibrance = 15,
+    Clarity = 5,
+    Dehaze = 3,
+    GrainAmount = 36,
+    GrainSize = 31,
+    GrainFrequency = 44,
+    ToneCurvePV2012 = {0,10, 34,25, 76,68, 128,128, 188,197, 226,235, 255,250},
+    ToneCurvePV2012Red   = {0,9,  64,65, 128,136, 192,203, 255,253},
+    ToneCurvePV2012Green = {0,9,  64,63, 128,129, 192,197, 255,250},
+    ToneCurvePV2012Blue  = {0,14, 64,55, 128,121, 192,188, 255,244},
+    ColorGradeShadowHue = 216, ColorGradeShadowSat = 14, ColorGradeShadowLum = -4,
+    ColorGradeMidtoneHue = 28, ColorGradeMidtoneSat = 9, ColorGradeMidtoneLum = 0,
+    ColorGradeHighlightHue = 42, ColorGradeHighlightSat = 9, ColorGradeHighlightLum = 2,
+    ColorGradeBlending = 54, ColorGradeGlobalHue = 18, ColorGradeGlobalSat = 4,
+    SplitToningBalance = 0,
 }
 
 FilmStocks["Kodak Ektar 100"] = {
@@ -102,10 +159,11 @@ FilmStocks["Kodak Ektar 100"] = {
     ToneCurvePV2012Red   = {0,6, 64,68, 128,142, 192,210, 255,255},
     ToneCurvePV2012Green = {0,4, 64,62, 128,130, 192,200, 255,252},
     ToneCurvePV2012Blue  = {0,8, 64,56, 128,126, 192,196, 255,250},
-    ColorGradeShadowHue = 215, ColorGradeShadowSat = 14,
-    ColorGradeMidtoneHue = 22, ColorGradeMidtoneSat = 10,
-    ColorGradeHighlightHue = 36, ColorGradeHighlightSat = 11,
+    ColorGradeShadowHue = 215, ColorGradeShadowSat = 14, ColorGradeShadowLum = -6,
+    ColorGradeMidtoneHue = 22, ColorGradeMidtoneSat = 10, ColorGradeMidtoneLum = 0,
+    ColorGradeHighlightHue = 36, ColorGradeHighlightSat = 11, ColorGradeHighlightLum = 3,
     ColorGradeBlending = 48, ColorGradeGlobalHue = 12, ColorGradeGlobalSat = 4,
+    SplitToningBalance = -4,
 }
 
 FilmStocks["Kodachrome 64"] = {
@@ -128,10 +186,65 @@ FilmStocks["Kodachrome 64"] = {
     ToneCurvePV2012Red   = {0,6, 64,72, 128,146, 192,215, 255,255},
     ToneCurvePV2012Green = {0,6, 64,58, 128,125, 192,190, 255,246},
     ToneCurvePV2012Blue  = {0,12, 64,46, 128,108, 192,174, 255,234},
-    ColorGradeShadowHue = 24, ColorGradeShadowSat = 18,
-    ColorGradeMidtoneHue = 14, ColorGradeMidtoneSat = 11,
-    ColorGradeHighlightHue = 35, ColorGradeHighlightSat = 12,
+    ColorGradeShadowHue = 24, ColorGradeShadowSat = 18, ColorGradeShadowLum = -9,
+    ColorGradeMidtoneHue = 14, ColorGradeMidtoneSat = 11, ColorGradeMidtoneLum = -2,
+    ColorGradeHighlightHue = 35, ColorGradeHighlightSat = 12, ColorGradeHighlightLum = 4,
     ColorGradeBlending = 55, ColorGradeGlobalHue = 16, ColorGradeGlobalSat = 5,
+    SplitToningBalance = 6,
+}
+
+FilmStocks["Kodak Vision3 250D"] = {
+    short = "Vision3 250D",
+    description = "Daylight cinema negative • Broad highlight latitude • Open shadows • Clean natural color",
+    ConvertToGrayscale = false,
+    Contrast = 5,
+    Highlights = -22,
+    Shadows = 16,
+    Whites = -10,
+    Blacks = 8,
+    Saturation = -2,
+    Vibrance = 10,
+    Clarity = -3,
+    Dehaze = -2,
+    GrainAmount = 16,
+    GrainSize = 20,
+    GrainFrequency = 54,
+    ToneCurvePV2012 = {0,12, 36,31, 76,70, 128,129, 190,195, 226,230, 255,246},
+    ToneCurvePV2012Red   = {0,9,  64,61, 128,130, 192,197, 255,250},
+    ToneCurvePV2012Green = {0,11, 64,63, 128,129, 192,196, 255,249},
+    ToneCurvePV2012Blue  = {0,13, 64,59, 128,126, 192,192, 255,246},
+    ColorGradeShadowHue = 210, ColorGradeShadowSat = 8, ColorGradeShadowLum = 6,
+    ColorGradeMidtoneHue = 26, ColorGradeMidtoneSat = 6, ColorGradeMidtoneLum = 2,
+    ColorGradeHighlightHue = 38, ColorGradeHighlightSat = 6, ColorGradeHighlightLum = -5,
+    ColorGradeBlending = 58, ColorGradeGlobalHue = 20, ColorGradeGlobalSat = 3,
+    SplitToningBalance = 0,
+}
+
+FilmStocks["Kodak Vision3 500T"] = {
+    short = "Vision3 500T",
+    description = "Tungsten cinema negative • Cool-blue shadows • Soft highlight roll-off • Moody low-light look",
+    ConvertToGrayscale = false,
+    Contrast = 8,
+    Highlights = -20,
+    Shadows = 16,
+    Whites = -8,
+    Blacks = 6,
+    Saturation = -2,
+    Vibrance = 10,
+    Clarity = -4,
+    Dehaze = -3,
+    GrainAmount = 34,
+    GrainSize = 31,
+    GrainFrequency = 44,
+    ToneCurvePV2012 = {0,13, 38,32, 82,76, 128,128, 188,192, 224,228, 255,245},
+    ToneCurvePV2012Red   = {0,10, 64,63, 128,132, 192,199, 255,251},
+    ToneCurvePV2012Green = {0,12, 64,63, 128,128, 192,194, 255,248},
+    ToneCurvePV2012Blue  = {0,17, 64,58, 128,123, 192,185, 255,239},
+    ColorGradeShadowHue = 220, ColorGradeShadowSat = 18, ColorGradeShadowLum = 5,
+    ColorGradeMidtoneHue = 28, ColorGradeMidtoneSat = 7, ColorGradeMidtoneLum = 1,
+    ColorGradeHighlightHue = 24, ColorGradeHighlightSat = 9, ColorGradeHighlightLum = -4,
+    ColorGradeBlending = 62, ColorGradeGlobalHue = 216, ColorGradeGlobalSat = 4,
+    SplitToningBalance = -6,
 }
 
 FilmStocks["Fuji Velvia 50"] = {
@@ -154,10 +267,11 @@ FilmStocks["Fuji Velvia 50"] = {
     ToneCurvePV2012Red   = {0,2, 64,58, 128,137, 192,216, 255,255},
     ToneCurvePV2012Green = {0,6, 64,63, 128,133, 192,208, 255,254},
     ToneCurvePV2012Blue  = {0,10, 64,44, 128,118, 192,194, 255,244},
-    ColorGradeShadowHue = 222, ColorGradeShadowSat = 14,
-    ColorGradeMidtoneHue = 108, ColorGradeMidtoneSat = 9,
-    ColorGradeHighlightHue = 40, ColorGradeHighlightSat = 15,
+    ColorGradeShadowHue = 222, ColorGradeShadowSat = 14, ColorGradeShadowLum = -10,
+    ColorGradeMidtoneHue = 108, ColorGradeMidtoneSat = 9, ColorGradeMidtoneLum = -1,
+    ColorGradeHighlightHue = 40, ColorGradeHighlightSat = 15, ColorGradeHighlightLum = 5,
     ColorGradeBlending = 42, ColorGradeGlobalHue = 0, ColorGradeGlobalSat = 0,
+    SplitToningBalance = -5,
 }
 
 FilmStocks["Fuji Provia 100"] = {
@@ -180,10 +294,11 @@ FilmStocks["Fuji Provia 100"] = {
     ToneCurvePV2012Red   = {0,5, 64,62, 128,130, 192,198, 255,252},
     ToneCurvePV2012Green = {0,8, 64,64, 128,128, 192,196, 255,250},
     ToneCurvePV2012Blue  = {0,10, 64,60, 128,126, 192,192, 255,248},
-    ColorGradeShadowHue = 212, ColorGradeShadowSat = 8,
-    ColorGradeMidtoneHue = 0, ColorGradeMidtoneSat = 0,
-    ColorGradeHighlightHue = 32, ColorGradeHighlightSat = 6,
+    ColorGradeShadowHue = 212, ColorGradeShadowSat = 8, ColorGradeShadowLum = -3,
+    ColorGradeMidtoneHue = 0, ColorGradeMidtoneSat = 0, ColorGradeMidtoneLum = 0,
+    ColorGradeHighlightHue = 32, ColorGradeHighlightSat = 6, ColorGradeHighlightLum = 2,
     ColorGradeBlending = 50, ColorGradeGlobalHue = 0, ColorGradeGlobalSat = 0,
+    SplitToningBalance = 0,
 }
 
 FilmStocks["Fuji Superia 400"] = {
@@ -206,10 +321,11 @@ FilmStocks["Fuji Superia 400"] = {
     ToneCurvePV2012Red   = {0,6, 64,58, 128,127, 192,197, 255,251},
     ToneCurvePV2012Green = {0,10, 64,66, 128,133, 192,201, 255,252},
     ToneCurvePV2012Blue  = {0,12, 64,62, 128,129, 192,195, 255,247},
-    ColorGradeShadowHue = 205, ColorGradeShadowSat = 14,
-    ColorGradeMidtoneHue = 130, ColorGradeMidtoneSat = 7,
-    ColorGradeHighlightHue = 44, ColorGradeHighlightSat = 8,
+    ColorGradeShadowHue = 205, ColorGradeShadowSat = 14, ColorGradeShadowLum = -2,
+    ColorGradeMidtoneHue = 130, ColorGradeMidtoneSat = 7, ColorGradeMidtoneLum = 1,
+    ColorGradeHighlightHue = 44, ColorGradeHighlightSat = 8, ColorGradeHighlightLum = 1,
     ColorGradeBlending = 52, ColorGradeGlobalHue = 140, ColorGradeGlobalSat = 3,
+    SplitToningBalance = -4,
 }
 
 FilmStocks["Fuji Pro 400H"] = {
@@ -232,10 +348,38 @@ FilmStocks["Fuji Pro 400H"] = {
     ToneCurvePV2012Red   = {0,10, 64,58, 128,127, 192,196, 255,250},
     ToneCurvePV2012Green = {0,14, 64,65, 128,131, 192,198, 255,251},
     ToneCurvePV2012Blue  = {0,16, 64,62, 128,128, 192,193, 255,246},
-    ColorGradeShadowHue = 185, ColorGradeShadowSat = 10,
-    ColorGradeMidtoneHue = 30, ColorGradeMidtoneSat = 5,
-    ColorGradeHighlightHue = 200, ColorGradeHighlightSat = 6,
+    ColorGradeShadowHue = 185, ColorGradeShadowSat = 10, ColorGradeShadowLum = 7,
+    ColorGradeMidtoneHue = 30, ColorGradeMidtoneSat = 5, ColorGradeMidtoneLum = 3,
+    ColorGradeHighlightHue = 200, ColorGradeHighlightSat = 6, ColorGradeHighlightLum = -5,
     ColorGradeBlending = 60, ColorGradeGlobalHue = 175, ColorGradeGlobalSat = 3,
+    SplitToningBalance = 4,
+}
+
+FilmStocks["Cinestill 400D"] = {
+    short = "400D",
+    description = "Daylight cinema stock • Warm midtones • Gentle highlight roll-off • Subtle warm highlight glow",
+    ConvertToGrayscale = false,
+    Contrast = 11,
+    Highlights = -17,
+    Shadows = 12,
+    Whites = -5,
+    Blacks = 4,
+    Saturation = 4,
+    Vibrance = 12,
+    Clarity = -5,
+    Dehaze = -5,
+    GrainAmount = 28,
+    GrainSize = 27,
+    GrainFrequency = 48,
+    ToneCurvePV2012 = {0,12, 36,30, 78,72, 128,129, 186,193, 224,230, 255,248},
+    ToneCurvePV2012Red   = {0,11, 64,66, 128,136, 192,203, 255,254},
+    ToneCurvePV2012Green = {0,10, 64,63, 128,129, 192,196, 255,249},
+    ToneCurvePV2012Blue  = {0,16, 64,56, 128,122, 192,185, 255,239},
+    ColorGradeShadowHue = 212, ColorGradeShadowSat = 11, ColorGradeShadowLum = 3,
+    ColorGradeMidtoneHue = 28, ColorGradeMidtoneSat = 9, ColorGradeMidtoneLum = 2,
+    ColorGradeHighlightHue = 22, ColorGradeHighlightSat = 12, ColorGradeHighlightLum = -2,
+    ColorGradeBlending = 60, ColorGradeGlobalHue = 24, ColorGradeGlobalSat = 4,
+    SplitToningBalance = 6,
 }
 
 FilmStocks["Cinestill 800T"] = {
@@ -258,10 +402,11 @@ FilmStocks["Cinestill 800T"] = {
     ToneCurvePV2012Red   = {0,16, 64,76, 128,146, 192,211, 255,255},
     ToneCurvePV2012Green = {0,10, 64,59, 128,124, 192,189, 255,245},
     ToneCurvePV2012Blue  = {0,22, 64,52, 128,118, 192,178, 255,232},
-    ColorGradeShadowHue = 222, ColorGradeShadowSat = 24,
-    ColorGradeMidtoneHue = 26, ColorGradeMidtoneSat = 10,
-    ColorGradeHighlightHue = 12, ColorGradeHighlightSat = 16,
+    ColorGradeShadowHue = 222, ColorGradeShadowSat = 24, ColorGradeShadowLum = 4,
+    ColorGradeMidtoneHue = 26, ColorGradeMidtoneSat = 10, ColorGradeMidtoneLum = 1,
+    ColorGradeHighlightHue = 12, ColorGradeHighlightSat = 16, ColorGradeHighlightLum = -3,
     ColorGradeBlending = 65, ColorGradeGlobalHue = 215, ColorGradeGlobalSat = 4,
+    SplitToningBalance = -2,
 }
 
 FilmStocks["Cinestill 50D"] = {
@@ -284,10 +429,11 @@ FilmStocks["Cinestill 50D"] = {
     ToneCurvePV2012Red   = {0,8, 64,64, 128,133, 192,201, 255,253},
     ToneCurvePV2012Green = {0,8, 64,63, 128,129, 192,197, 255,250},
     ToneCurvePV2012Blue  = {0,12, 64,60, 128,127, 192,193, 255,248},
-    ColorGradeShadowHue = 215, ColorGradeShadowSat = 12,
-    ColorGradeMidtoneHue = 28, ColorGradeMidtoneSat = 8,
-    ColorGradeHighlightHue = 40, ColorGradeHighlightSat = 9,
+    ColorGradeShadowHue = 215, ColorGradeShadowSat = 12, ColorGradeShadowLum = -2,
+    ColorGradeMidtoneHue = 28, ColorGradeMidtoneSat = 8, ColorGradeMidtoneLum = 1,
+    ColorGradeHighlightHue = 40, ColorGradeHighlightSat = 9, ColorGradeHighlightLum = 1,
     ColorGradeBlending = 52, ColorGradeGlobalHue = 0, ColorGradeGlobalSat = 0,
+    SplitToningBalance = 2,
 }
 
 -------------------------------------------------
@@ -324,6 +470,22 @@ FilmStocks["Kodak T-Max 400"] = {
     GrainSize = 22,
     GrainFrequency = 54,
     ToneCurvePV2012 = {0,8, 36,28, 76,70, 128,128, 188,196, 224,234, 255,251},
+}
+
+FilmStocks["Kodak Double-X 5222"] = {
+    short = "Double-X 5222",
+    description = "Classic B&W motion picture • Moderate contrast • Deep blacks • Expressive cinema grain",
+    ConvertToGrayscale = true,
+    Contrast = 16,
+    Highlights = -12,
+    Shadows = 6,
+    Whites = 6,
+    Blacks = -14,
+    Clarity = 7,
+    GrainAmount = 48,
+    GrainSize = 37,
+    GrainFrequency = 38,
+    ToneCurvePV2012 = {0,6, 32,22, 72,62, 128,127, 188,198, 226,236, 255,250},
 }
 
 FilmStocks["Ilford HP5 Plus"] = {
@@ -374,6 +536,70 @@ FilmStocks["Ilford Delta 100"] = {
     ToneCurvePV2012 = {0,8, 40,35, 90,88, 128,128, 180,185, 220,230, 255,252},
 }
 
+FilmStocks["Ilford Delta 400"] = {
+    short = "Delta 400",
+    description = "Fine-grained 400 ISO B&W • Crisp micro-contrast • Clean shadow & highlight separation",
+    ConvertToGrayscale = true,
+    Contrast = 17,
+    Highlights = -11,
+    Shadows = 5,
+    Whites = 7,
+    Blacks = -9,
+    Clarity = 9,
+    GrainAmount = 28,
+    GrainSize = 23,
+    GrainFrequency = 52,
+    ToneCurvePV2012 = {0,7, 34,26, 74,66, 128,128, 188,197, 224,234, 255,251},
+}
+
+FilmStocks["Ilford Delta 3200"] = {
+    short = "Delta 3200",
+    description = "High-speed low-light B&W • Bold, coarse grain • Strong highlight punch • Gritty nocturnal feel",
+    ConvertToGrayscale = true,
+    Contrast = 25,
+    Highlights = -6,
+    Shadows = -10,
+    Whites = 14,
+    Blacks = -18,
+    Clarity = 12,
+    GrainAmount = 68,
+    GrainSize = 46,
+    GrainFrequency = 28,
+    ToneCurvePV2012 = {0,3, 28,15, 68,50, 128,126, 190,208, 232,244, 255,254},
+}
+
+FilmStocks["Ilford XP2 Super"] = {
+    short = "XP2 Super",
+    description = "Chromogenic C-41 B&W • Very fine grain • Smooth midtones • Controlled highlights",
+    ConvertToGrayscale = true,
+    Contrast = 13,
+    Highlights = -15,
+    Shadows = 11,
+    Whites = 3,
+    Blacks = 2,
+    Clarity = 4,
+    GrainAmount = 15,
+    GrainSize = 18,
+    GrainFrequency = 58,
+    ToneCurvePV2012 = {0,10, 36,30, 80,75, 128,129, 186,193, 222,230, 255,249},
+}
+
+FilmStocks["Fujifilm Neopan Acros II"] = {
+    short = "Acros II",
+    description = "Ultra-fine grain • Smooth tonal gradations • Refined shadow detail • Quiet precision",
+    ConvertToGrayscale = true,
+    Contrast = 14,
+    Highlights = -11,
+    Shadows = 9,
+    Whites = 5,
+    Blacks = -5,
+    Clarity = 7,
+    GrainAmount = 13,
+    GrainSize = 17,
+    GrainFrequency = 60,
+    ToneCurvePV2012 = {0,8, 36,30, 78,73, 128,128, 186,194, 224,232, 255,251},
+}
+
 FilmStocks["Agfa APX 100"] = {
     short = "APX 100",
     description = "Smooth & slightly soft • Classic European character • Gentle tonal transitions",
@@ -417,11 +643,15 @@ FilmStocks.categories = {
             {
                 name = "Kodak",
                 stocks = {
+                    "Kodak Portra 160",
                     "Kodak Portra 400",
                     "Kodak Portra 800",
                     "Kodak Gold 200",
+                    "Kodak UltraMax 400",
                     "Kodak Ektar 100",
                     "Kodachrome 64",
+                    "Kodak Vision3 250D",
+                    "Kodak Vision3 500T",
                 },
             },
             {
@@ -436,6 +666,7 @@ FilmStocks.categories = {
             {
                 name = "CineStill",
                 stocks = {
+                    "Cinestill 400D",
                     "Cinestill 800T",
                     "Cinestill 50D",
                 },
@@ -450,6 +681,7 @@ FilmStocks.categories = {
                 stocks = {
                     "Kodak Tri-X 400",
                     "Kodak T-Max 400",
+                    "Kodak Double-X 5222",
                 },
             },
             {
@@ -458,6 +690,15 @@ FilmStocks.categories = {
                     "Ilford HP5 Plus",
                     "Ilford FP4 Plus",
                     "Ilford Delta 100",
+                    "Ilford Delta 400",
+                    "Ilford Delta 3200",
+                    "Ilford XP2 Super",
+                },
+            },
+            {
+                name = "Fujifilm",
+                stocks = {
+                    "Fujifilm Neopan Acros II",
                 },
             },
             {

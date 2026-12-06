@@ -23,10 +23,11 @@ local MANAGED_KEYS = {
     "Contrast2012", "Highlights2012", "Shadows2012", "Whites2012", "Blacks2012",
     "Saturation", "Vibrance", "Clarity2012", "Dehaze",
     "GrainAmount", "GrainSize", "GrainFrequency",
-    "ColorGradeShadowHue", "ColorGradeShadowSat",
-    "ColorGradeMidtoneHue", "ColorGradeMidtoneSat",
-    "ColorGradeHighlightHue", "ColorGradeHighlightSat",
+    "ColorGradeShadowHue", "ColorGradeShadowSat", "ColorGradeShadowLum",
+    "ColorGradeMidtoneHue", "ColorGradeMidtoneSat", "ColorGradeMidtoneLum",
+    "ColorGradeHighlightHue", "ColorGradeHighlightSat", "ColorGradeHighlightLum",
     "ColorGradeBlending", "ColorGradeGlobalHue", "ColorGradeGlobalSat",
+    "SplitToningBalance",
 }
 
 local function clamp(val, minVal, maxVal)
@@ -66,56 +67,136 @@ local function getStockIndex(stockName)
     return 1
 end
 
-local function scaleToneCurve(curve, factor, fadeOffset)
+local function extractSortedPoints(curve)
     if not curve or #curve < 4 then
-        curve = { 0, 0, 255, 255 }
+        return {
+            { x = 0, y = 0 },
+            { x = 255, y = 255 },
+        }
     end
+
+    local pts = {}
+    for i = 1, #curve - 1, 2 do
+        local x = clamp(curve[i], 0, 255)
+        local y = clamp(curve[i + 1], 0, 255)
+        table.insert(pts, { x = x, y = y })
+    end
+
+    table.sort(pts, function(a, b)
+        if a.x == b.x then return a.y < b.y end
+        return a.x < b.x
+    end)
+
+    -- Deduplicate identical x coordinates by averaging y
+    local deduped = {}
+    for _, p in ipairs(pts) do
+        local last = deduped[#deduped]
+        if last and math.abs(last.x - p.x) < 0.001 then
+            last.y = (last.y + p.y) * 0.5
+        else
+            table.insert(deduped, { x = p.x, y = p.y })
+        end
+    end
+
+    if #deduped < 2 then
+        return {
+            { x = 0, y = 0 },
+            { x = 255, y = 255 },
+        }
+    end
+
+    return deduped
+end
+
+local function evalPiecewiseLinear(pts, xQuery)
+    if xQuery <= pts[1].x then
+        return pts[1].y
+    end
+    local n = #pts
+    if xQuery >= pts[n].x then
+        return pts[n].y
+    end
+
+    for i = 1, n - 1 do
+        local p0 = pts[i]
+        local p1 = pts[i + 1]
+        if xQuery >= p0.x and xQuery <= p1.x then
+            local dx = p1.x - p0.x
+            if dx <= 0.0001 then
+                return p1.y
+            end
+            local t = (xQuery - p0.x) / dx
+            return p0.y + (p1.y - p0.y) * t
+        end
+    end
+
+    return pts[n].y
+end
+
+local function resampleCurve(curve, sampleXs)
+    local pts = extractSortedPoints(curve)
+    local out = {}
+    for i = 1, #sampleXs do
+        local x = clamp(round(sampleXs[i]), 0, 255)
+        local y = clamp(round(evalPiecewiseLinear(pts, x)), 0, 255)
+        -- Prevent duplicate x entries after rounding
+        if i == 1 or x > out[#out - 1] then
+            table.insert(out, x)
+            table.insert(out, y)
+        end
+    end
+    return out
+end
+
+local SAMPLE_NODES = { 0, 16, 32, 64, 96, 128, 160, 192, 224, 240, 255 }
+
+local function scaleToneCurve(curve, factor, fadeOffset)
+    local sampled = resampleCurve(curve, SAMPLE_NODES)
     local fade = fadeOffset or 0
     local out = {}
-    for i = 1, #curve, 2 do
-        local x = curve[i]
-        local y = curve[i + 1]
+
+    for i = 1, #sampled, 2 do
+        local x = sampled[i]
+        local y = sampled[i + 1]
         local val = x + (y - x) * factor
 
-        if fade ~= 0 and x < 96 then
-            val = val + (fade * (1.0 - (x / 96.0)))
+        -- Smooth shadow lift / toe fade without sharp elbow at x = 96
+        if fade ~= 0 and x < 128 then
+            local t = 1.0 - (x / 128.0)
+            local smoothLift = t * t * (3.0 - 2.0 * t)
+            val = val + (fade * smoothLift)
         end
 
         out[i] = x
         out[i + 1] = clamp(round(val), 0, 255)
     end
+
     return out
 end
 
 local function shiftChannelCurve(curve, delta)
-    local pts = {}
-    for i = 1, #curve, 2 do
-        table.insert(pts, { x = curve[i], y = curve[i + 1] })
+    if not delta or delta == 0 then
+        return resampleCurve(curve, SAMPLE_NODES)
     end
 
-    local hasMid = false
-    for _, p in ipairs(pts) do
-        if p.x >= 110 and p.x <= 145 then
-            hasMid = true
-            break
-        end
-    end
-    if not hasMid then
-        table.insert(pts, { x = 128, y = 128 })
-        table.sort(pts, function(a, b) return a.x < b.x end)
-    end
-
+    local sampled = resampleCurve(curve, SAMPLE_NODES)
     local out = {}
-    for _, p in ipairs(pts) do
-        local x = p.x
-        local y = p.y
-        if delta ~= 0 and x > 0 and x < 255 then
-            local weight = math.exp(-((x - 140) / 85) ^ 2)
-            y = y + (delta * weight)
+
+    for i = 1, #sampled, 2 do
+        local x = sampled[i]
+        local y = sampled[i + 1]
+        local adjustedY = y
+
+        -- Smooth Gaussian bell centered around midtones, pinned at x = 0 and x = 255
+        if x > 0 and x < 255 then
+            local weight = math.exp(-((x - 136) / 78) ^ 2)
+            adjustedY = y + (delta * weight)
         end
-        table.insert(out, x)
-        table.insert(out, clamp(round(y), 0, 255))
+
+        out[i] = x
+        out[i + 1] = clamp(round(adjustedY), 0, 255)
     end
+
     return out
 end
 
@@ -125,9 +206,9 @@ local function buildDevelopSettings(stock, options)
     local isBW = stock.ConvertToGrayscale and true or false
     local warmth = isBW and 0 or (options.warmth or 0)
 
-    local redCurve  = isBW and LINEAR_CURVE or scaleToneCurve(stock.ToneCurvePV2012Red, factor, 0)
+    local redCurve   = isBW and LINEAR_CURVE or scaleToneCurve(stock.ToneCurvePV2012Red, factor, 0)
     local greenCurve = isBW and LINEAR_CURVE or scaleToneCurve(stock.ToneCurvePV2012Green, factor, 0)
-    local blueCurve = isBW and LINEAR_CURVE or scaleToneCurve(stock.ToneCurvePV2012Blue, factor, 0)
+    local blueCurve  = isBW and LINEAR_CURVE or scaleToneCurve(stock.ToneCurvePV2012Blue, factor, 0)
 
     if not isBW and warmth ~= 0 then
         redCurve  = shiftChannelCurve(redCurve, warmth * 0.45)
@@ -153,15 +234,19 @@ local function buildDevelopSettings(stock, options)
         Clarity2012    = clamp(round((stock.Clarity or 0) * factor), -100, 100),
         Dehaze         = clamp(round((stock.Dehaze or 0) * factor), -100, 100),
 
-        ColorGradeShadowHue    = isBW and 0 or (stock.ColorGradeShadowHue or 0),
-        ColorGradeShadowSat    = isBW and 0 or clamp(round((stock.ColorGradeShadowSat or 0) * factor), 0, 100),
-        ColorGradeMidtoneHue   = isBW and 0 or (stock.ColorGradeMidtoneHue or 0),
-        ColorGradeMidtoneSat   = isBW and 0 or clamp(round((stock.ColorGradeMidtoneSat or 0) * factor), 0, 100),
-        ColorGradeHighlightHue = isBW and 0 or (stock.ColorGradeHighlightHue or 0),
-        ColorGradeHighlightSat = isBW and 0 or clamp(round((stock.ColorGradeHighlightSat or 0) * factor), 0, 100),
-        ColorGradeBlending     = stock.ColorGradeBlending or 50,
-        ColorGradeGlobalHue    = isBW and 0 or (stock.ColorGradeGlobalHue or 0),
-        ColorGradeGlobalSat    = isBW and 0 or clamp(round((stock.ColorGradeGlobalSat or 0) * factor), 0, 100),
+        ColorGradeShadowHue      = isBW and 0 or (stock.ColorGradeShadowHue or 0),
+        ColorGradeShadowSat      = isBW and 0 or clamp(round((stock.ColorGradeShadowSat or 0) * factor), 0, 100),
+        ColorGradeShadowLum      = isBW and 0 or clamp(round((stock.ColorGradeShadowLum or 0) * factor), -100, 100),
+        ColorGradeMidtoneHue     = isBW and 0 or (stock.ColorGradeMidtoneHue or 0),
+        ColorGradeMidtoneSat     = isBW and 0 or clamp(round((stock.ColorGradeMidtoneSat or 0) * factor), 0, 100),
+        ColorGradeMidtoneLum     = isBW and 0 or clamp(round((stock.ColorGradeMidtoneLum or 0) * factor), -100, 100),
+        ColorGradeHighlightHue   = isBW and 0 or (stock.ColorGradeHighlightHue or 0),
+        ColorGradeHighlightSat   = isBW and 0 or clamp(round((stock.ColorGradeHighlightSat or 0) * factor), 0, 100),
+        ColorGradeHighlightLum   = isBW and 0 or clamp(round((stock.ColorGradeHighlightLum or 0) * factor), -100, 100),
+        ColorGradeBlending       = clamp(round(stock.ColorGradeBlending or 50), 0, 100),
+        ColorGradeGlobalHue      = isBW and 0 or (stock.ColorGradeGlobalHue or 0),
+        ColorGradeGlobalSat      = isBW and 0 or clamp(round((stock.ColorGradeGlobalSat or 0) * factor), 0, 100),
+        SplitToningBalance       = isBW and 0 or clamp(round((stock.SplitToningBalance or 0) * factor), -100, 100),
     }
 
     if options.applyGrain then
@@ -506,7 +591,7 @@ local function makeStockButton(f, stockName, props)
                 return shortName
             end,
         },
-        width = 112,
+        width = 108,
         action = function()
             applyFilmStock(stockName, props)
         end,
@@ -541,7 +626,7 @@ end
 
 local function makeCategoryBox(f, category, props)
     local title = string.gsub(category.title, "&", "and")
-    local boxChildren = { spacing = 5 }
+    local boxChildren = { spacing = 4 }
 
     for _, mfr in ipairs(category.manufacturers or {}) do
         table.insert(boxChildren, makeManufacturerBlock(f, mfr, props))
@@ -592,7 +677,7 @@ local function showFloatingWindow()
                 },
                 f:static_text {
                     title = LrView.bind "targetSummary",
-                    width = 310,
+                    width = 304,
                 },
             },
         }
@@ -619,18 +704,18 @@ local function showFloatingWindow()
                             end,
                         },
                         font = "<system/bold>",
-                        width = 192,
+                        width = 186,
                     },
                     f:push_button {
                         title = "◀ Prev",
-                        width = 66,
+                        width = 64,
                         action = function()
                             cycleFilmStock(-1, props)
                         end,
                     },
                     f:push_button {
                         title = "Next ▶",
-                        width = 66,
+                        width = 64,
                         action = function()
                             cycleFilmStock(1, props)
                         end,
@@ -638,8 +723,8 @@ local function showFloatingWindow()
                 },
                 f:static_text {
                     title = LrView.bind "description",
-                    width = 336,
-                    height_in_lines = 1,
+                    width = 330,
+                    height_in_lines = 2,
                 },
             },
         })
@@ -663,7 +748,7 @@ local function showFloatingWindow()
                         min = 0,
                         max = 150,
                         integral = true,
-                        width = 152,
+                        width = 146,
                     },
                     f:static_text {
                         title = LrView.bind {
@@ -677,7 +762,7 @@ local function showFloatingWindow()
                     },
                     f:push_button {
                         title = "Reset",
-                        width = 72,
+                        width = 70,
                         action = function()
                             props.intensity = 100
                         end,
@@ -696,7 +781,7 @@ local function showFloatingWindow()
                         min = -20,
                         max = 45,
                         integral = true,
-                        width = 152,
+                        width = 146,
                     },
                     f:static_text {
                         title = LrView.bind {
@@ -711,7 +796,7 @@ local function showFloatingWindow()
                     },
                     f:push_button {
                         title = "Reset",
-                        width = 72,
+                        width = 70,
                         action = function()
                             props.fade = 0
                         end,
@@ -730,7 +815,7 @@ local function showFloatingWindow()
                         min = -30,
                         max = 30,
                         integral = true,
-                        width = 152,
+                        width = 146,
                     },
                     f:static_text {
                         title = LrView.bind {
@@ -745,7 +830,7 @@ local function showFloatingWindow()
                     },
                     f:push_button {
                         title = "Reset",
-                        width = 72,
+                        width = 70,
                         action = function()
                             props.warmth = 0
                         end,
@@ -761,28 +846,28 @@ local function showFloatingWindow()
                     },
                     f:push_button {
                         title = "Before/After",
-                        width = 78,
+                        width = 76,
                         action = function()
                             toggleBeforeAfter(props)
                         end,
                     },
                     f:push_button {
                         title = "Virtual Copy",
-                        width = 76,
+                        width = 74,
                         action = function()
                             createVirtualCopies(props)
                         end,
                     },
                     f:push_button {
                         title = "Revert",
-                        width = 50,
+                        width = 48,
                         action = function()
                             revertSelectedPhotos(props)
                         end,
                     },
                     f:push_button {
                         title = "Re-Apply",
-                        width = 58,
+                        width = 56,
                         action = function()
                             applyFilmStock(props.currentFilm, props)
                         end,
@@ -795,13 +880,13 @@ local function showFloatingWindow()
         table.insert(rootItems, f:static_text {
             title = LrView.bind "statusText",
             font = "<system/small>",
-            width = 344,
+            width = 338,
         })
 
         LrDialogs.presentFloatingDialog(_PLUGIN, {
             title = "Film Emulation",
             contents = f:column(rootItems),
-            save_frame = "FilmEmulationFloatingFrame_v3",
+            save_frame = "FilmEmulationFloatingFrame_v5",
             onClosed = function()
                 isWindowOpen = false
                 activeDialogProps = nil
