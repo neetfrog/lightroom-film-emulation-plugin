@@ -16,6 +16,10 @@ local activeDialogProps = nil
 
 local LINEAR_CURVE = { 0, 0, 255, 255 }
 
+local HSL_COLORS = FilmStocks.HSL_COLORS or {
+    "Red", "Orange", "Yellow", "Green", "Aqua", "Blue", "Purple", "Magenta"
+}
+
 local MANAGED_KEYS = {
     "ConvertToGrayscale",
     "EnableToneCurve",
@@ -29,6 +33,13 @@ local MANAGED_KEYS = {
     "ColorGradeBlending", "ColorGradeGlobalHue", "ColorGradeGlobalSat",
     "SplitToningBalance",
 }
+
+for _, colorName in ipairs(HSL_COLORS) do
+    table.insert(MANAGED_KEYS, "HueAdjustment" .. colorName)
+    table.insert(MANAGED_KEYS, "SaturationAdjustment" .. colorName)
+    table.insert(MANAGED_KEYS, "LuminanceAdjustment" .. colorName)
+    table.insert(MANAGED_KEYS, "GrayMixer" .. colorName)
+end
 
 local function clamp(val, minVal, maxVal)
     if val < minVal then return minVal end
@@ -205,6 +216,7 @@ local function buildDevelopSettings(stock, options)
     local fadeOffset = options.fade or 0
     local isBW = stock.ConvertToGrayscale and true or false
     local warmth = isBW and 0 or (options.warmth or 0)
+    local useHSL = (options.applyHSL ~= false)
 
     local redCurve   = isBW and LINEAR_CURVE or scaleToneCurve(stock.ToneCurvePV2012Red, factor, 0)
     local greenCurve = isBW and LINEAR_CURVE or scaleToneCurve(stock.ToneCurvePV2012Green, factor, 0)
@@ -248,6 +260,24 @@ local function buildDevelopSettings(stock, options)
         ColorGradeGlobalSat      = isBW and 0 or clamp(round((stock.ColorGradeGlobalSat or 0) * factor), 0, 100),
         SplitToningBalance       = isBW and 0 or clamp(round((stock.SplitToningBalance or 0) * factor), -100, 100),
     }
+
+    local hsl = stock.HSL or {}
+    local hslHue = hsl.Hue or {}
+    local hslSat = hsl.Saturation or {}
+    local hslLum = hsl.Luminance or {}
+    local bwMix = stock.BWMix or {}
+
+    for _, colorName in ipairs(HSL_COLORS) do
+        local hVal = (useHSL and not isBW) and clamp(round((hslHue[colorName] or 0) * factor), -100, 100) or 0
+        local sVal = (useHSL and not isBW) and clamp(round((hslSat[colorName] or 0) * factor), -100, 100) or 0
+        local lVal = (useHSL and not isBW) and clamp(round((hslLum[colorName] or 0) * factor), -100, 100) or 0
+        local bwVal = (useHSL and isBW) and clamp(round((bwMix[colorName] or 0) * factor), -100, 100) or 0
+
+        settings["HueAdjustment" .. colorName]        = hVal
+        settings["SaturationAdjustment" .. colorName] = sVal
+        settings["LuminanceAdjustment" .. colorName]  = lVal
+        settings["GrayMixer" .. colorName]            = bwVal
+    end
 
     if options.applyGrain then
         settings.GrainAmount    = clamp(round((stock.GrainAmount or 0) * factor), 0, 100)
@@ -335,6 +365,7 @@ local function applyFilmStock(stockName, props)
         fade       = fadeVal,
         warmth     = warmthVal,
         applyGrain = props.applyGrain,
+        applyHSL   = props.applyHSL,
     })
     local historyLabel = string.format(
         "Film Emulation: %s (%d%%, Fade %+d, Curve %+d)",
@@ -392,6 +423,7 @@ local function toggleBeforeAfter(props)
         fade       = fadeVal,
         warmth     = warmthVal,
         applyGrain = props.applyGrain,
+        applyHSL   = props.applyHSL,
     }) or nil
 
     local actions = {}
@@ -538,6 +570,7 @@ local function startWindowWatcher(props, initialSig)
         local prevFade = round(props.fade or 0)
         local prevWarmth = round(props.warmth or 0)
         local prevGrain = props.applyGrain
+        local prevHSL = props.applyHSL
         local prevSig = initialSig or "none"
 
         while isWindowOpen do
@@ -556,18 +589,25 @@ local function startWindowWatcher(props, initialSig)
             local curFade = round(props.fade or 0)
             local curWarmth = round(props.warmth or 0)
             local curGrain = props.applyGrain
+            local curHSL = props.applyHSL
 
-            if curIntensity ~= prevIntensity or curFade ~= prevFade or curWarmth ~= prevWarmth or curGrain ~= prevGrain then
+            if curIntensity ~= prevIntensity
+                or curFade ~= prevFade
+                or curWarmth ~= prevWarmth
+                or curGrain ~= prevGrain
+                or curHSL ~= prevHSL then
                 prevIntensity = curIntensity
                 prevFade = curFade
                 prevWarmth = curWarmth
                 prevGrain = curGrain
+                prevHSL = curHSL
 
                 LrTasks.sleep(0.12)
                 if round(props.intensity or 100) == curIntensity
                     and round(props.fade or 0) == curFade
                     and round(props.warmth or 0) == curWarmth
-                    and props.applyGrain == curGrain then
+                    and props.applyGrain == curGrain
+                    and props.applyHSL == curHSL then
                     if lastAppliedFilm and not isApplying then
                         applyFilmStock(lastAppliedFilm, props)
                     end
@@ -657,6 +697,7 @@ local function showFloatingWindow()
         props.fade          = 0
         props.warmth        = 0
         props.applyGrain    = true
+        props.applyHSL      = true
         props.statusText    = "Ready"
         props.targetSummary = ""
 
@@ -837,37 +878,34 @@ local function showFloatingWindow()
                     },
                 },
 
-                -- Grain & Actions
+                -- Grain, Color Mixer / B&W Mix & Actions
                 f:row {
                     spacing = 4,
                     f:checkbox {
                         title = "Grain",
                         value = LrView.bind "applyGrain",
                     },
+                    f:checkbox {
+                        title = "Color/B&W Mix",
+                        value = LrView.bind "applyHSL",
+                    },
                     f:push_button {
                         title = "Before/After",
-                        width = 76,
+                        width = 70,
                         action = function()
                             toggleBeforeAfter(props)
                         end,
                     },
                     f:push_button {
-                        title = "Virtual Copy",
-                        width = 74,
-                        action = function()
-                            createVirtualCopies(props)
-                        end,
-                    },
-                    f:push_button {
                         title = "Revert",
-                        width = 48,
+                        width = 44,
                         action = function()
                             revertSelectedPhotos(props)
                         end,
                     },
                     f:push_button {
                         title = "Re-Apply",
-                        width = 56,
+                        width = 52,
                         action = function()
                             applyFilmStock(props.currentFilm, props)
                         end,
@@ -886,7 +924,7 @@ local function showFloatingWindow()
         LrDialogs.presentFloatingDialog(_PLUGIN, {
             title = "Film Emulation",
             contents = f:column(rootItems),
-            save_frame = "FilmEmulationFloatingFrame_v5",
+            save_frame = "FilmEmulationFloatingFrame_v7",
             onClosed = function()
                 isWindowOpen = false
                 activeDialogProps = nil

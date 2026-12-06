@@ -1,5 +1,23 @@
 local FilmStocks = {}
 
+local HSL_COLORS = {
+    "Red", "Orange", "Yellow", "Green", "Aqua", "Blue", "Purple", "Magenta"
+}
+
+local function makeHSL(hue, sat, lum)
+    return {
+        Hue = hue or {},
+        Saturation = sat or {},
+        Luminance = lum or {},
+    }
+end
+
+local function makeBWMix(mix)
+    return mix or {}
+end
+
+FilmStocks.HSL_COLORS = HSL_COLORS
+
 -------------------------------------------------
 -- COLOR FILMS
 -------------------------------------------------
@@ -29,6 +47,11 @@ FilmStocks["Kodak Portra 160"] = {
     ColorGradeHighlightHue = 40, ColorGradeHighlightSat = 6, ColorGradeHighlightLum = -3,
     ColorGradeBlending = 56, ColorGradeGlobalHue = 16, ColorGradeGlobalSat = 3,
     SplitToningBalance = 6,
+    HSL = makeHSL(
+        { Red = 1, Orange = -1, Yellow = -3, Green = -5, Aqua = -3, Blue = -5, Purple = 0, Magenta = 0 },
+        { Red = -4, Orange = -5, Yellow = -7, Green = -9, Aqua = -3, Blue = -5, Purple = -5, Magenta = -5 },
+        { Red = 2, Orange = 3, Yellow = 3, Green = 3, Aqua = 2, Blue = -1, Purple = 0, Magenta = 0 }
+    ),
 }
 
 FilmStocks["Kodak Portra 400"] = {
@@ -56,6 +79,11 @@ FilmStocks["Kodak Portra 400"] = {
     ColorGradeHighlightHue = 42, ColorGradeHighlightSat = 7, ColorGradeHighlightLum = -4,
     ColorGradeBlending = 55, ColorGradeGlobalHue = 18, ColorGradeGlobalSat = 4,
     SplitToningBalance = 8,
+    HSL = makeHSL(
+        { Red = 2, Orange = -2, Yellow = -4, Green = -6, Aqua = -4, Blue = -6, Purple = 0, Magenta = 0 },
+        { Red = -4, Orange = -6, Yellow = -8, Green = -10, Aqua = -4, Blue = -6, Purple = -6, Magenta = -6 },
+        { Red = 2, Orange = 4, Yellow = 4, Green = 4, Aqua = 2, Blue = -2, Purple = 0, Magenta = 0 }
+    ),
 }
 
 FilmStocks["Kodak Portra 800"] = {
@@ -83,6 +111,11 @@ FilmStocks["Kodak Portra 800"] = {
     ColorGradeHighlightHue = 38, ColorGradeHighlightSat = 9, ColorGradeHighlightLum = -3,
     ColorGradeBlending = 58, ColorGradeGlobalHue = 20, ColorGradeGlobalSat = 6,
     SplitToningBalance = 5,
+    HSL = makeHSL(
+        { Red = 2, Orange = -1, Yellow = -3, Green = -5, Aqua = -3, Blue = -5, Purple = 0, Magenta = 0 },
+        { Red = -2, Orange = -4, Yellow = -5, Green = -7, Aqua = -2, Blue = -4, Purple = -5, Magenta = -5 },
+        { Red = 1, Orange = 3, Yellow = 3, Green = 2, Aqua = 1, Blue = -2, Purple = 0, Magenta = 0 }
+    ),
 }
 
 FilmStocks["Kodak Gold 200"] = {
@@ -110,6 +143,11 @@ FilmStocks["Kodak Gold 200"] = {
     ColorGradeHighlightHue = 46, ColorGradeHighlightSat = 12, ColorGradeHighlightLum = 2,
     ColorGradeBlending = 60, ColorGradeGlobalHue = 30, ColorGradeGlobalSat = 5,
     SplitToningBalance = 10,
+    HSL = makeHSL(
+        { Red = 3, Orange = 1, Yellow = -2, Green = -6, Aqua = -4, Blue = -7, Purple = -2, Magenta = -2 },
+        { Red = 6, Orange = 5, Yellow = 9, Green = 4, Aqua = 2, Blue = 4, Purple = -3, Magenta = -3 },
+        { Red = -1, Orange = 2, Yellow = 3, Green = -2, Aqua = -2, Blue = -5, Purple = -2, Magenta = 0 }
+    ),
 }
 
 FilmStocks["Kodak UltraMax 400"] = {
@@ -137,6 +175,11 @@ FilmStocks["Kodak UltraMax 400"] = {
     ColorGradeHighlightHue = 42, ColorGradeHighlightSat = 9, ColorGradeHighlightLum = 2,
     ColorGradeBlending = 54, ColorGradeGlobalHue = 18, ColorGradeGlobalSat = 4,
     SplitToningBalance = 0,
+    HSL = makeHSL(
+        { Red = 2, Orange = 0, Yellow = -3, Green = -6, Aqua = 2, Blue = -5, Purple = -2, Magenta = -2 },
+        { Red = 5, Orange = 2, Yellow = 6, Green = 8, Aqua = 5, Blue = 7, Purple = -2, Magenta = -2 },
+        { Red = -1, Orange = 1, Yellow = 1, Green = -3, Aqua = -1, Blue = -6, Purple = -2, Magenta = 0 }
+    ),
 }
 
 FilmStocks["Kodak Ektar 100"] = {
@@ -164,6 +207,11 @@ FilmStocks["Kodak Ektar 100"] = {
     ColorGradeHighlightHue = 36, ColorGradeHighlightSat = 11, ColorGradeHighlightLum = 3,
     ColorGradeBlending = 48, ColorGradeGlobalHue = 12, ColorGradeGlobalSat = 4,
     SplitToningBalance = -4,
+    HSL = makeHSL(
+        { Red = 3, Orange = 1, Yellow = -3, Green = -5, Aqua = -6, Blue = -8, Purple = 0, Magenta = 0 },
+        { Red = 10, Orange = 6, Yellow = 8, Green = 10, Aqua = 8, Blue = 14, Purple = 4, Magenta = 2 },
+        { Red = -4, Orange = 0, Yellow = -2, Green = -6, Aqua = -4, Blue = -10, Purple = -4, Magenta = -2 }
+    ),
 }
 
 FilmStocks["Kodachrome 64"] = {
@@ -191,6 +239,11 @@ FilmStocks["Kodachrome 64"] = {
     ColorGradeHighlightHue = 35, ColorGradeHighlightSat = 12, ColorGradeHighlightLum = 4,
     ColorGradeBlending = 55, ColorGradeGlobalHue = 16, ColorGradeGlobalSat = 5,
     SplitToningBalance = 6,
+    HSL = makeHSL(
+        { Red = 5, Orange = 0, Yellow = -4, Green = -8, Aqua = -5, Blue = -7, Purple = -3, Magenta = -2 },
+        { Red = 12, Orange = 4, Yellow = 5, Green = 6, Aqua = 4, Blue = 8, Purple = -4, Magenta = -4 },
+        { Red = -3, Orange = 0, Yellow = 1, Green = -5, Aqua = -3, Blue = -8, Purple = -4, Magenta = -2 }
+    ),
 }
 
 FilmStocks["Kodak Vision3 250D"] = {
@@ -218,6 +271,11 @@ FilmStocks["Kodak Vision3 250D"] = {
     ColorGradeHighlightHue = 38, ColorGradeHighlightSat = 6, ColorGradeHighlightLum = -5,
     ColorGradeBlending = 58, ColorGradeGlobalHue = 20, ColorGradeGlobalSat = 3,
     SplitToningBalance = 0,
+    HSL = makeHSL(
+        { Red = 1, Orange = -1, Yellow = -2, Green = -4, Aqua = 2, Blue = -3, Purple = 0, Magenta = 0 },
+        { Red = -1, Orange = -2, Yellow = -2, Green = -2, Aqua = 3, Blue = 2, Purple = -2, Magenta = -2 },
+        { Red = 0, Orange = 2, Yellow = 2, Green = 1, Aqua = 1, Blue = -2, Purple = 0, Magenta = 0 }
+    ),
 }
 
 FilmStocks["Kodak Vision3 500T"] = {
@@ -245,6 +303,11 @@ FilmStocks["Kodak Vision3 500T"] = {
     ColorGradeHighlightHue = 24, ColorGradeHighlightSat = 9, ColorGradeHighlightLum = -4,
     ColorGradeBlending = 62, ColorGradeGlobalHue = 216, ColorGradeGlobalSat = 4,
     SplitToningBalance = -6,
+    HSL = makeHSL(
+        { Red = 2, Orange = -2, Yellow = -3, Green = -4, Aqua = 6, Blue = -5, Purple = -3, Magenta = -2 },
+        { Red = 2, Orange = -3, Yellow = -4, Green = -4, Aqua = 7, Blue = 6, Purple = -5, Magenta = -4 },
+        { Red = -1, Orange = 1, Yellow = 2, Green = 0, Aqua = 2, Blue = -3, Purple = 0, Magenta = 0 }
+    ),
 }
 
 FilmStocks["Fuji Velvia 50"] = {
@@ -272,6 +335,11 @@ FilmStocks["Fuji Velvia 50"] = {
     ColorGradeHighlightHue = 40, ColorGradeHighlightSat = 15, ColorGradeHighlightLum = 5,
     ColorGradeBlending = 42, ColorGradeGlobalHue = 0, ColorGradeGlobalSat = 0,
     SplitToningBalance = -5,
+    HSL = makeHSL(
+        { Red = 4, Orange = 0, Yellow = -6, Green = -10, Aqua = -8, Blue = -10, Purple = 0, Magenta = 0 },
+        { Red = 14, Orange = 8, Yellow = 10, Green = 18, Aqua = 10, Blue = 16, Purple = 6, Magenta = 4 },
+        { Red = -6, Orange = -2, Yellow = -2, Green = -8, Aqua = -6, Blue = -12, Purple = -6, Magenta = -4 }
+    ),
 }
 
 FilmStocks["Fuji Provia 100"] = {
@@ -299,6 +367,11 @@ FilmStocks["Fuji Provia 100"] = {
     ColorGradeHighlightHue = 32, ColorGradeHighlightSat = 6, ColorGradeHighlightLum = 2,
     ColorGradeBlending = 50, ColorGradeGlobalHue = 0, ColorGradeGlobalSat = 0,
     SplitToningBalance = 0,
+    HSL = makeHSL(
+        { Red = 1, Orange = 0, Yellow = -2, Green = -4, Aqua = -2, Blue = -4, Purple = 0, Magenta = 0 },
+        { Red = 3, Orange = 1, Yellow = 2, Green = 5, Aqua = 3, Blue = 5, Purple = 0, Magenta = 0 },
+        { Red = -1, Orange = 0, Yellow = 0, Green = -2, Aqua = -1, Blue = -4, Purple = 0, Magenta = 0 }
+    ),
 }
 
 FilmStocks["Fuji Superia 400"] = {
@@ -326,6 +399,11 @@ FilmStocks["Fuji Superia 400"] = {
     ColorGradeHighlightHue = 44, ColorGradeHighlightSat = 8, ColorGradeHighlightLum = 1,
     ColorGradeBlending = 52, ColorGradeGlobalHue = 140, ColorGradeGlobalSat = 3,
     SplitToningBalance = -4,
+    HSL = makeHSL(
+        { Red = 0, Orange = -1, Yellow = -3, Green = -7, Aqua = 4, Blue = -4, Purple = 0, Magenta = 0 },
+        { Red = 2, Orange = 0, Yellow = 4, Green = 12, Aqua = 6, Blue = 4, Purple = -2, Magenta = -2 },
+        { Red = 0, Orange = 1, Yellow = 2, Green = -3, Aqua = 0, Blue = -4, Purple = 0, Magenta = 0 }
+    ),
 }
 
 FilmStocks["Fuji Pro 400H"] = {
@@ -353,6 +431,11 @@ FilmStocks["Fuji Pro 400H"] = {
     ColorGradeHighlightHue = 200, ColorGradeHighlightSat = 6, ColorGradeHighlightLum = -5,
     ColorGradeBlending = 60, ColorGradeGlobalHue = 175, ColorGradeGlobalSat = 3,
     SplitToningBalance = 4,
+    HSL = makeHSL(
+        { Red = -1, Orange = -2, Yellow = -4, Green = -5, Aqua = 5, Blue = -3, Purple = -2, Magenta = -3 },
+        { Red = -5, Orange = -6, Yellow = -8, Green = -4, Aqua = 3, Blue = -4, Purple = -6, Magenta = -6 },
+        { Red = 2, Orange = 4, Yellow = 4, Green = 5, Aqua = 3, Blue = 0, Purple = 0, Magenta = 0 }
+    ),
 }
 
 FilmStocks["Cinestill 400D"] = {
@@ -380,6 +463,11 @@ FilmStocks["Cinestill 400D"] = {
     ColorGradeHighlightHue = 22, ColorGradeHighlightSat = 12, ColorGradeHighlightLum = -2,
     ColorGradeBlending = 60, ColorGradeGlobalHue = 24, ColorGradeGlobalSat = 4,
     SplitToningBalance = 6,
+    HSL = makeHSL(
+        { Red = 3, Orange = -1, Yellow = -3, Green = -5, Aqua = 3, Blue = -4, Purple = -2, Magenta = -2 },
+        { Red = 4, Orange = -2, Yellow = -2, Green = -2, Aqua = 4, Blue = 4, Purple = -4, Magenta = -4 },
+        { Red = 0, Orange = 3, Yellow = 3, Green = 1, Aqua = 1, Blue = -2, Purple = 0, Magenta = 0 }
+    ),
 }
 
 FilmStocks["Cinestill 800T"] = {
@@ -407,6 +495,11 @@ FilmStocks["Cinestill 800T"] = {
     ColorGradeHighlightHue = 12, ColorGradeHighlightSat = 16, ColorGradeHighlightLum = -3,
     ColorGradeBlending = 65, ColorGradeGlobalHue = 215, ColorGradeGlobalSat = 4,
     SplitToningBalance = -2,
+    HSL = makeHSL(
+        { Red = 4, Orange = -2, Yellow = -4, Green = -4, Aqua = 8, Blue = -6, Purple = -4, Magenta = -4 },
+        { Red = 8, Orange = -4, Yellow = -6, Green = -6, Aqua = 10, Blue = 8, Purple = -8, Magenta = -6 },
+        { Red = -2, Orange = 1, Yellow = 2, Green = 0, Aqua = 2, Blue = -4, Purple = 0, Magenta = 0 }
+    ),
 }
 
 FilmStocks["Cinestill 50D"] = {
@@ -434,6 +527,11 @@ FilmStocks["Cinestill 50D"] = {
     ColorGradeHighlightHue = 40, ColorGradeHighlightSat = 9, ColorGradeHighlightLum = 1,
     ColorGradeBlending = 52, ColorGradeGlobalHue = 0, ColorGradeGlobalSat = 0,
     SplitToningBalance = 2,
+    HSL = makeHSL(
+        { Red = 2, Orange = -1, Yellow = -3, Green = -5, Aqua = 2, Blue = -5, Purple = -1, Magenta = -1 },
+        { Red = 5, Orange = 0, Yellow = 2, Green = 4, Aqua = 6, Blue = 9, Purple = -2, Magenta = -2 },
+        { Red = -1, Orange = 2, Yellow = 2, Green = -1, Aqua = -1, Blue = -5, Purple = -1, Magenta = 0 }
+    ),
 }
 
 -------------------------------------------------
@@ -454,6 +552,9 @@ FilmStocks["Kodak Tri-X 400"] = {
     GrainSize = 40,
     GrainFrequency = 35,
     ToneCurvePV2012 = {0,4, 28,16, 68,52, 128,125, 190,206, 230,242, 255,252},
+    BWMix = makeBWMix({
+        Red = 14, Orange = 18, Yellow = 10, Green = -10, Aqua = -14, Blue = -22, Purple = -12, Magenta = -4
+    }),
 }
 
 FilmStocks["Kodak T-Max 400"] = {
@@ -470,6 +571,9 @@ FilmStocks["Kodak T-Max 400"] = {
     GrainSize = 22,
     GrainFrequency = 54,
     ToneCurvePV2012 = {0,8, 36,28, 76,70, 128,128, 188,196, 224,234, 255,251},
+    BWMix = makeBWMix({
+        Red = 6, Orange = 8, Yellow = 6, Green = 0, Aqua = -4, Blue = -8, Purple = -4, Magenta = 0
+    }),
 }
 
 FilmStocks["Kodak Double-X 5222"] = {
@@ -486,6 +590,9 @@ FilmStocks["Kodak Double-X 5222"] = {
     GrainSize = 37,
     GrainFrequency = 38,
     ToneCurvePV2012 = {0,6, 32,22, 72,62, 128,127, 188,198, 226,236, 255,250},
+    BWMix = makeBWMix({
+        Red = 10, Orange = 12, Yellow = 8, Green = -6, Aqua = -10, Blue = -16, Purple = -8, Magenta = -2
+    }),
 }
 
 FilmStocks["Ilford HP5 Plus"] = {
@@ -502,6 +609,9 @@ FilmStocks["Ilford HP5 Plus"] = {
     GrainSize = 35,
     GrainFrequency = 40,
     ToneCurvePV2012 = {0,10, 32,25, 64,55, 128,128, 192,200, 224,235, 255,250},
+    BWMix = makeBWMix({
+        Red = 8, Orange = 10, Yellow = 8, Green = -4, Aqua = -8, Blue = -14, Purple = -6, Magenta = 0
+    }),
 }
 
 FilmStocks["Ilford FP4 Plus"] = {
@@ -518,6 +628,9 @@ FilmStocks["Ilford FP4 Plus"] = {
     GrainSize = 20,
     GrainFrequency = 55,
     ToneCurvePV2012 = {0,8, 38,32, 82,78, 128,128, 186,192, 222,231, 255,251},
+    BWMix = makeBWMix({
+        Red = 6, Orange = 8, Yellow = 6, Green = 2, Aqua = -4, Blue = -10, Purple = -4, Magenta = 0
+    }),
 }
 
 FilmStocks["Ilford Delta 100"] = {
@@ -534,6 +647,9 @@ FilmStocks["Ilford Delta 100"] = {
     GrainSize = 18,
     GrainFrequency = 58,
     ToneCurvePV2012 = {0,8, 40,35, 90,88, 128,128, 180,185, 220,230, 255,252},
+    BWMix = makeBWMix({
+        Red = 4, Orange = 6, Yellow = 4, Green = 2, Aqua = -2, Blue = -8, Purple = -4, Magenta = 0
+    }),
 }
 
 FilmStocks["Ilford Delta 400"] = {
@@ -550,6 +666,9 @@ FilmStocks["Ilford Delta 400"] = {
     GrainSize = 23,
     GrainFrequency = 52,
     ToneCurvePV2012 = {0,7, 34,26, 74,66, 128,128, 188,197, 224,234, 255,251},
+    BWMix = makeBWMix({
+        Red = 6, Orange = 8, Yellow = 6, Green = 0, Aqua = -4, Blue = -10, Purple = -4, Magenta = 0
+    }),
 }
 
 FilmStocks["Ilford Delta 3200"] = {
@@ -566,6 +685,9 @@ FilmStocks["Ilford Delta 3200"] = {
     GrainSize = 46,
     GrainFrequency = 28,
     ToneCurvePV2012 = {0,3, 28,15, 68,50, 128,126, 190,208, 232,244, 255,254},
+    BWMix = makeBWMix({
+        Red = 12, Orange = 14, Yellow = 10, Green = -8, Aqua = -12, Blue = -18, Purple = -10, Magenta = -2
+    }),
 }
 
 FilmStocks["Ilford XP2 Super"] = {
@@ -582,6 +704,9 @@ FilmStocks["Ilford XP2 Super"] = {
     GrainSize = 18,
     GrainFrequency = 58,
     ToneCurvePV2012 = {0,10, 36,30, 80,75, 128,129, 186,193, 222,230, 255,249},
+    BWMix = makeBWMix({
+        Red = 5, Orange = 7, Yellow = 6, Green = 2, Aqua = -2, Blue = -6, Purple = -2, Magenta = 0
+    }),
 }
 
 FilmStocks["Fujifilm Neopan Acros II"] = {
@@ -598,6 +723,9 @@ FilmStocks["Fujifilm Neopan Acros II"] = {
     GrainSize = 17,
     GrainFrequency = 60,
     ToneCurvePV2012 = {0,8, 36,30, 78,73, 128,128, 186,194, 224,232, 255,251},
+    BWMix = makeBWMix({
+        Red = 4, Orange = 6, Yellow = 8, Green = 4, Aqua = -4, Blue = -12, Purple = -8, Magenta = 0
+    }),
 }
 
 FilmStocks["Agfa APX 100"] = {
@@ -614,6 +742,9 @@ FilmStocks["Agfa APX 100"] = {
     GrainSize = 24,
     GrainFrequency = 50,
     ToneCurvePV2012 = {0,12, 40,38, 90,90, 128,128, 180,182, 220,225, 255,248},
+    BWMix = makeBWMix({
+        Red = 5, Orange = 7, Yellow = 6, Green = 0, Aqua = -4, Blue = -8, Purple = -4, Magenta = 0
+    }),
 }
 
 FilmStocks["Agfa APX 400"] = {
@@ -630,6 +761,9 @@ FilmStocks["Agfa APX 400"] = {
     GrainSize = 36,
     GrainFrequency = 38,
     ToneCurvePV2012 = {0,6, 32,22, 72,60, 128,127, 188,199, 226,236, 255,250},
+    BWMix = makeBWMix({
+        Red = 10, Orange = 12, Yellow = 8, Green = -6, Aqua = -8, Blue = -14, Purple = -8, Magenta = -2
+    }),
 }
 
 -------------------------------------------------
