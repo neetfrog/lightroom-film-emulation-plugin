@@ -368,10 +368,10 @@ local function makeStockButton(f, stockName, props)
                 if current == stockName then
                     return "▶ " .. shortName
                 end
-                return "   " .. shortName
+                return shortName
             end,
         },
-        width = 122,
+        width = 114,
         action = function()
             applyFilmStock(stockName, props)
         end,
@@ -382,7 +382,7 @@ local function makeManufacturerBlock(f, mfr, props)
     local rows = {}
     local cols = 3
     for i = 1, #mfr.stocks, cols do
-        local buttons = { spacing = 6 }
+        local buttons = { spacing = 4 }
         for c = 0, cols - 1 do
             local name = mfr.stocks[i + c]
             if name then
@@ -392,7 +392,7 @@ local function makeManufacturerBlock(f, mfr, props)
         table.insert(rows, f:row(buttons))
     end
 
-    local blockItems = { spacing = 4 }
+    local blockItems = { spacing = 2 }
     table.insert(blockItems, f:static_text {
         title = mfr.name,
         font = "<system/bold>",
@@ -406,7 +406,7 @@ end
 
 local function makeCategoryBox(f, category, props)
     local title = string.gsub(category.title, "&", "and")
-    local boxChildren = { spacing = 10 }
+    local boxChildren = { spacing = 5 }
 
     for _, mfr in ipairs(category.manufacturers or {}) do
         table.insert(boxChildren, makeManufacturerBlock(f, mfr, props))
@@ -414,7 +414,6 @@ local function makeCategoryBox(f, category, props)
 
     return f:group_box {
         title = title,
-        fill_horizontal = 1,
         f:column(boxChildren),
     }
 end
@@ -444,19 +443,18 @@ local function showFloatingWindow()
 
         local rootItems = {
             bind_to_object = props,
-            spacing = 8,
+            spacing = 4,
 
             -- 1. Target Photo Header
             f:row {
-                fill_horizontal = 1,
-                spacing = 8,
+                spacing = 6,
                 f:static_text {
                     title = "Photo:",
                     font = "<system/bold>",
                 },
                 f:static_text {
                     title = LrView.bind "targetSummary",
-                    fill_horizontal = 1,
+                    width_in_chars = 38,
                 },
             },
         }
@@ -469,12 +467,10 @@ local function showFloatingWindow()
         -- 3. Active Preset + Prev/Next Cycling
         table.insert(rootItems, f:group_box {
             title = "Selected Preset",
-            fill_horizontal = 1,
             f:column {
-                spacing = 6,
+                spacing = 3,
                 f:row {
-                    fill_horizontal = 1,
-                    spacing = 8,
+                    spacing = 6,
                     f:static_text {
                         title = LrView.bind {
                             key = "currentFilm",
@@ -484,18 +480,18 @@ local function showFloatingWindow()
                             end,
                         },
                         font = "<system/bold>",
-                        fill_horizontal = 1,
+                        width = 190,
                     },
                     f:push_button {
                         title = "◀ Prev",
-                        width = 75,
+                        width = 68,
                         action = function()
                             cycleFilmStock(-1, props)
                         end,
                     },
                     f:push_button {
                         title = "Next ▶",
-                        width = 75,
+                        width = 68,
                         action = function()
                             cycleFilmStock(1, props)
                         end,
@@ -503,8 +499,8 @@ local function showFloatingWindow()
                 },
                 f:static_text {
                     title = LrView.bind "description",
-                    width_in_chars = 60,
-                    height_in_lines = 2,
+                    width = 342,
+                    height_in_lines = 1,
                 },
             },
         })
@@ -512,23 +508,22 @@ local function showFloatingWindow()
         -- 4. Adjustments & Actions
         table.insert(rootItems, f:group_box {
             title = "Adjustments and Actions",
-            fill_horizontal = 1,
             f:column {
-                spacing = 8,
+                spacing = 4,
 
                 -- Intensity
                 f:row {
-                    spacing = 8,
+                    spacing = 6,
                     f:static_text {
                         title = "Intensity",
-                        width = 65,
+                        width = 55,
                     },
                     f:slider {
                         value = LrView.bind "intensity",
                         min = 0,
                         max = 150,
                         integral = true,
-                        width = 225,
+                        width = 165,
                     },
                     f:static_text {
                         title = LrView.bind {
@@ -537,12 +532,12 @@ local function showFloatingWindow()
                                 return string.format("%d%%", round(v or 100))
                             end,
                         },
-                        width = 45,
+                        width = 38,
                         alignment = "right",
                     },
                     f:push_button {
-                        title = "Reset 100%",
-                        width = 85,
+                        title = "Reset",
+                        width = 76,
                         action = function()
                             props.intensity = 100
                         end,
@@ -551,17 +546,17 @@ local function showFloatingWindow()
 
                 -- Fade
                 f:row {
-                    spacing = 8,
+                    spacing = 6,
                     f:static_text {
                         title = "Fade",
-                        width = 65,
+                        width = 55,
                     },
-                    f:push_button {
-                        title = "− Fade",
-                        width = 75,
-                        action = function()
-                            props.fade = clamp(round((props.fade or 0) - 5), -20, 45)
-                        end,
+                    f:slider {
+                        value = LrView.bind "fade",
+                        min = -20,
+                        max = 45,
+                        integral = true,
+                        width = 165,
                     },
                     f:static_text {
                         title = LrView.bind {
@@ -571,20 +566,12 @@ local function showFloatingWindow()
                                 return val == 0 and "0" or string.format("%+d", val)
                             end,
                         },
-                        width = 42,
-                        alignment = "center",
-                        font = "<system/bold>",
+                        width = 38,
+                        alignment = "right",
                     },
                     f:push_button {
-                        title = "+ Fade",
-                        width = 75,
-                        action = function()
-                            props.fade = clamp(round((props.fade or 0) + 5), -20, 45)
-                        end,
-                    },
-                    f:push_button {
-                        title = "Reset Fade",
-                        width = 85,
+                        title = "Reset",
+                        width = 76,
                         action = function()
                             props.fade = 0
                         end,
@@ -593,26 +580,28 @@ local function showFloatingWindow()
 
                 -- Grain & Virtual Copy / Revert / Re-Apply
                 f:row {
-                    spacing = 8,
+                    spacing = 4,
                     f:checkbox {
-                        title = "Include Film Grain",
+                        title = "Grain",
                         value = LrView.bind "applyGrain",
                     },
-                    f:spacer { fill_horizontal = 1 },
                     f:push_button {
-                        title = "New Virtual Copy",
+                        title = "Virtual Copy",
+                        width = 82,
                         action = function()
                             createVirtualCopies(props)
                         end,
                     },
                     f:push_button {
-                        title = "Revert Original",
+                        title = "Revert",
+                        width = 58,
                         action = function()
                             revertSelectedPhotos(props)
                         end,
                     },
                     f:push_button {
                         title = "Re-Apply",
+                        width = 66,
                         action = function()
                             applyFilmStock(props.currentFilm, props)
                         end,
@@ -625,13 +614,13 @@ local function showFloatingWindow()
         table.insert(rootItems, f:static_text {
             title = LrView.bind "statusText",
             font = "<system/small>",
-            fill_horizontal = 1,
+            width = 356,
         })
 
         LrDialogs.presentFloatingDialog(_PLUGIN, {
             title = "Film Emulation",
             contents = f:column(rootItems),
-            save_frame = "FilmEmulationFloatingFrame",
+            save_frame = "FilmEmulationFloatingFrame_Compact",
             onClosed = function()
                 isWindowOpen = false
                 activeDialogProps = nil
