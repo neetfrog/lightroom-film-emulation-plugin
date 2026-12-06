@@ -86,19 +86,62 @@ local function scaleToneCurve(curve, factor, fadeOffset)
     return out
 end
 
+local function shiftChannelCurve(curve, delta)
+    local pts = {}
+    for i = 1, #curve, 2 do
+        table.insert(pts, { x = curve[i], y = curve[i + 1] })
+    end
+
+    local hasMid = false
+    for _, p in ipairs(pts) do
+        if p.x >= 110 and p.x <= 145 then
+            hasMid = true
+            break
+        end
+    end
+    if not hasMid then
+        table.insert(pts, { x = 128, y = 128 })
+        table.sort(pts, function(a, b) return a.x < b.x end)
+    end
+
+    local out = {}
+    for _, p in ipairs(pts) do
+        local x = p.x
+        local y = p.y
+        if delta ~= 0 and x > 0 and x < 255 then
+            local weight = math.exp(-((x - 140) / 85) ^ 2)
+            y = y + (delta * weight)
+        end
+        table.insert(out, x)
+        table.insert(out, clamp(round(y), 0, 255))
+    end
+    return out
+end
+
 local function buildDevelopSettings(stock, options)
     local factor = (options.intensity or 100) / 100.0
     local fadeOffset = options.fade or 0
     local isBW = stock.ConvertToGrayscale and true or false
+    local warmth = isBW and 0 or (options.warmth or 0)
+
+    local redCurve  = isBW and LINEAR_CURVE or scaleToneCurve(stock.ToneCurvePV2012Red, factor, 0)
+    local greenCurve = isBW and LINEAR_CURVE or scaleToneCurve(stock.ToneCurvePV2012Green, factor, 0)
+    local blueCurve = isBW and LINEAR_CURVE or scaleToneCurve(stock.ToneCurvePV2012Blue, factor, 0)
+
+    if not isBW and warmth ~= 0 then
+        -- Positive warmth shifts Blue down (yellow) and Red up (red); negative does the reverse
+        redCurve  = shiftChannelCurve(redCurve, warmth * 0.45)
+        blueCurve = shiftChannelCurve(blueCurve, -warmth * 0.85)
+    end
 
     local settings = {
         ConvertToGrayscale = isBW,
 
         EnableToneCurve      = true,
         ToneCurvePV2012      = scaleToneCurve(stock.ToneCurvePV2012, factor, fadeOffset),
-        ToneCurvePV2012Red   = isBW and LINEAR_CURVE or scaleToneCurve(stock.ToneCurvePV2012Red, factor, 0),
-        ToneCurvePV2012Green = isBW and LINEAR_CURVE or scaleToneCurve(stock.ToneCurvePV2012Green, factor, 0),
-        ToneCurvePV2012Blue  = isBW and LINEAR_CURVE or scaleToneCurve(stock.ToneCurvePV2012Blue, factor, 0),
+        ToneCurvePV2012Red   = redCurve,
+        ToneCurvePV2012Green = greenCurve,
+        ToneCurvePV2012Blue  = blueCurve,
 
         Contrast2012   = clamp(round((stock.Contrast or 0) * factor), -100, 100),
         Highlights2012 = clamp(round((stock.Highlights or 0) * factor), -100, 100),
@@ -201,12 +244,17 @@ local function applyFilmStock(stockName, props)
 
     local intensityVal = round(props.intensity or 100)
     local fadeVal = round(props.fade or 0)
+    local warmthVal = round(props.warmth or 0)
     local settings = buildDevelopSettings(stock, {
         intensity  = intensityVal,
         fade       = fadeVal,
+        warmth     = warmthVal,
         applyGrain = props.applyGrain,
     })
-    local historyLabel = string.format("Film Emulation: %s (%d%%, Fade %+d)", stockName, intensityVal, fadeVal)
+    local historyLabel = string.format(
+        "Film Emulation: %s (%d%%, Fade %+d, Curve %+d)",
+        stockName, intensityVal, fadeVal, warmthVal
+    )
 
     LrTasks.startAsyncTask(function()
         for _, photo in ipairs(photos) do
@@ -227,8 +275,8 @@ local function applyFilmStock(stockName, props)
 
         if status == "executed" then
             props.statusText = string.format(
-                "%s • %d%% • Fade %+d (%d photo%s)",
-                stockName, intensityVal, fadeVal, #photos, #photos == 1 and "" or "s"
+                "%s • %d%% • Fade %+d • Curve %+d (%d photo%s)",
+                stockName, intensityVal, fadeVal, warmthVal, #photos, #photos == 1 and "" or "s"
             )
         else
             props.statusText = "Write skipped (" .. tostring(status) .. ")"
@@ -320,6 +368,7 @@ local function startWindowWatcher(props, initialSig)
     LrTasks.startAsyncTask(function()
         local prevIntensity = round(props.intensity or 100)
         local prevFade = round(props.fade or 0)
+        local prevWarmth = round(props.warmth or 0)
         local prevGrain = props.applyGrain
         local prevSig = initialSig or "none"
 
@@ -337,16 +386,19 @@ local function startWindowWatcher(props, initialSig)
 
             local curIntensity = round(props.intensity or 100)
             local curFade = round(props.fade or 0)
+            local curWarmth = round(props.warmth or 0)
             local curGrain = props.applyGrain
 
-            if curIntensity ~= prevIntensity or curFade ~= prevFade or curGrain ~= prevGrain then
+            if curIntensity ~= prevIntensity or curFade ~= prevFade or curWarmth ~= prevWarmth or curGrain ~= prevGrain then
                 prevIntensity = curIntensity
                 prevFade = curFade
+                prevWarmth = curWarmth
                 prevGrain = curGrain
 
                 LrTasks.sleep(0.12)
                 if round(props.intensity or 100) == curIntensity
                     and round(props.fade or 0) == curFade
+                    and round(props.warmth or 0) == curWarmth
                     and props.applyGrain == curGrain then
                     if lastAppliedFilm and not isApplying then
                         applyFilmStock(lastAppliedFilm, props)
@@ -434,6 +486,7 @@ local function showFloatingWindow()
         props.description   = (FilmStocks[props.currentFilm] and FilmStocks[props.currentFilm].description) or ""
         props.intensity     = 100
         props.fade          = 0
+        props.warmth        = 0
         props.applyGrain    = true
         props.statusText    = "Ready"
         props.targetSummary = ""
@@ -516,14 +569,14 @@ local function showFloatingWindow()
                     spacing = 6,
                     f:static_text {
                         title = "Intensity",
-                        width = 55,
+                        width = 64,
                     },
                     f:slider {
                         value = LrView.bind "intensity",
                         min = 0,
                         max = 150,
                         integral = true,
-                        width = 165,
+                        width = 156,
                     },
                     f:static_text {
                         title = LrView.bind {
@@ -549,14 +602,14 @@ local function showFloatingWindow()
                     spacing = 6,
                     f:static_text {
                         title = "Fade",
-                        width = 55,
+                        width = 64,
                     },
                     f:slider {
                         value = LrView.bind "fade",
                         min = -20,
                         max = 45,
                         integral = true,
-                        width = 165,
+                        width = 156,
                     },
                     f:static_text {
                         title = LrView.bind {
@@ -574,6 +627,40 @@ local function showFloatingWindow()
                         width = 76,
                         action = function()
                             props.fade = 0
+                        end,
+                    },
+                },
+
+                -- Curve Temp Slider
+                f:row {
+                    spacing = 6,
+                    f:static_text {
+                        title = "Curve Temp",
+                        width = 64,
+                    },
+                    f:slider {
+                        value = LrView.bind "warmth",
+                        min = -30,
+                        max = 30,
+                        integral = true,
+                        width = 156,
+                    },
+                    f:static_text {
+                        title = LrView.bind {
+                            key = "warmth",
+                            transform = function(v)
+                                local val = round(v or 0)
+                                return val == 0 and "0" or string.format("%+d", val)
+                            end,
+                        },
+                        width = 38,
+                        alignment = "right",
+                    },
+                    f:push_button {
+                        title = "Reset",
+                        width = 76,
+                        action = function()
+                            props.warmth = 0
                         end,
                     },
                 },
